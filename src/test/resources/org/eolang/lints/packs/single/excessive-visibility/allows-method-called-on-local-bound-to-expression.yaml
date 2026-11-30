@@ -12,6 +12,6 @@ input: |
 
     ++> can-retry
       mktemp.tmpfile.deleted.as-path.as-dir.made > parent
-      parent.retried
+      parent.retried > @
         parent.path
         42
