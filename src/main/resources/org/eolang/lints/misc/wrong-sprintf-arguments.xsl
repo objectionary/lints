@@ -39,9 +39,12 @@
   </xsl:template>
   <xsl:template match="/">
     <defects>
-      <xsl:for-each select="//o[@base='.printf']">
-        <xsl:variable name="text" select="o[not(@as)][1][@base='Φ.string']/o[1][@base='Φ.bytes']/o/text()"/>
+      <xsl:for-each select="//o[@base='.printf' or matches(@base, '^ξ\.[^.]+\.printf$')]">
+        <xsl:variable name="local" select="tokenize(@base, '\.')[2]"/>
+        <xsl:variable name="template" select="if (@base='.printf') then o[not(@as)][1][@base='Φ.string'] else ancestor::o[not(@base)][1]/o[@name=$local and @base='Φ.string'][1]"/>
+        <xsl:variable name="text" select="$template/o[1][@base='Φ.bytes']/o/text()"/>
         <xsl:choose>
+          <xsl:when test="@base!='.printf' and empty($template)"/>
           <xsl:when test="count(o[@as])&gt;1">
             <defect>
               <xsl:variable name="line" select="eo:lineno(@line)"/>
@@ -112,7 +115,7 @@
                 </defect>
               </xsl:when>
               <xsl:otherwise>
-                <xsl:if test="o[not(@as)][1]/@base = 'Φ.string' and (0 = $positions or (if (exists($positions)) then $required &gt; $used else $required != $used))">
+                <xsl:if test="$template and (0 = $positions or (if (exists($positions)) then $required &gt; $used else $required != $used))">
                   <defect>
                     <xsl:variable name="line" select="eo:lineno(@line)"/>
                     <xsl:attribute name="line">
