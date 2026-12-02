@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+sheets:
+  - /org/eolang/lints/tests/constant-unit-test.xsl
+asserts:
+  - /defects[count(defect)=1]
+  - /defects/defect[@severity='warning' and @line='6']
+  - /defects/defect[contains(., '"has-balance"')]
+input: |
+  # Account.
+
+  [] > account
+    42 > @
+
+    true +> has-balance

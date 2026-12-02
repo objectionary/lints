@@ -21,8 +21,9 @@
   </xsl:function>
   <xsl:template match="/">
     <defects>
-      <xsl:for-each select="/object//o[eo:test-name(@name) and eo:abstract(.)]/o[@name = 'φ' and eo:literal(.)]">
-        <xsl:variable name="test" select="parent::o"/>
+      <xsl:variable name="tests" select="/object//o[eo:test-name(@name)]"/>
+      <xsl:for-each select="$tests[eo:literal(.)] | $tests[eo:abstract(.)]/o[@name = 'φ' and eo:literal(.)]">
+        <xsl:variable name="test" select="if (@name = 'φ') then parent::o else ."/>
         <xsl:element name="defect">
           <xsl:variable name="line" select="eo:lineno(@line)"/>
           <xsl:attribute name="line">
@@ -36,7 +37,8 @@
           <xsl:attribute name="severity">
             <xsl:text>warning</xsl:text>
           </xsl:attribute>
-          <xsl:text>The "@" attribute of the unit test </xsl:text>
+          <xsl:value-of select="if (@name = 'φ') then 'The &quot;@&quot; attribute' else 'The body'"/>
+          <xsl:text> of the unit test </xsl:text>
           <xsl:value-of select="eo:escape(eo:test-title($test/@name))"/>
           <xsl:text> is a literal, which doesn't depend on any code, so the test checks nothing</xsl:text>
         </xsl:element>
