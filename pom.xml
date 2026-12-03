@@ -72,7 +72,7 @@
     <!-- This is the flag that allows to skip all tests -->
     <skipTests/>
     <!-- Version of eo-parser; Renovate bumps it as soon as a new EO is released -->
-    <eo.version>0.63.5</eo.version>
+    <eo.version>0.63.6</eo.version>
     <!-- Pinned objectionary/home tag; it is released after EO, so bump it manually once the tag exists -->
     <home.version>0.63.4</home.version>
   </properties>
