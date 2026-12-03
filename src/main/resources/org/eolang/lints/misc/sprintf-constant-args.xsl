@@ -23,8 +23,10 @@
   </xsl:function>
   <xsl:template match="/">
     <defects>
-      <xsl:for-each select="//o[@base='.printf' or @base='Φ.txt.sprintf'][count(o)=2][o[2][@base='Φ.tuple']]">
-        <xsl:variable name="text" select="o[1][@base='Φ.string']/o[1][@base='Φ.bytes']/o/text()"/>
+      <xsl:for-each select="//o[((@base='.printf' or @base='Φ.txt.sprintf') and count(o)=2 and o[2][@base='Φ.tuple']) or (matches(@base, '^ξ\.[^.]+\.printf$') and count(o)=1 and o[1][@base='Φ.tuple'])]">
+        <xsl:variable name="local" select="tokenize(@base, '\.')[2]"/>
+        <xsl:variable name="template" select="if (count(o)=2) then o[1][@base='Φ.string'] else ancestor::o[not(@base)][1]/o[@name=$local and @base='Φ.string'][1]"/>
+        <xsl:variable name="text" select="$template/o[1][@base='Φ.bytes']/o/text()"/>
         <xsl:if test="$text">
           <xsl:variable name="placeholder">
             <xsl:for-each select="tokenize($text, '-')[. != '']">
@@ -38,7 +40,7 @@
           -->
           <xsl:variable name="formatters" select="count(tokenize(replace($placeholder, '%%', ''), '%(\d+\$)?[-0]*\d*(\.\d+)?[sdfxb]')) - 1"/>
           <xsl:variable name="args" as="element()*">
-            <xsl:apply-templates select="o[2]" mode="constant-args"/>
+            <xsl:apply-templates select="o[last()]" mode="constant-args"/>
           </xsl:variable>
           <xsl:if test="$formatters &gt; 0 and count($args) &gt; 0 and count($args[not(@base='Φ.string')]) = 0 and count($args[not(o[1][@base='Φ.bytes']/o[1]/text())]) = 0">
             <defect>
