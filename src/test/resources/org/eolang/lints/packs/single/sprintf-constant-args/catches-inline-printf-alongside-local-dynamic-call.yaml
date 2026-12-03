@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+sheets:
+  - /org/eolang/lints/misc/sprintf-constant-args.xsl
+defects:
+  - severity: warning
+    line: 5
+input: |
+  [name] > greeting
+    "Hello, %s!" > template
+    template.printf > personalized
+      * name
+    "Welcome, %s!".printf > @
+      * "guest"
