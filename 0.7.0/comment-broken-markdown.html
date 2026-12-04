@@ -1,0 +1,28 @@
+<html>
+<head>
+<meta charset="UTF-8"/>
+<title>lints</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="shortcut icon" href="https://www.yegor256.com/images/books/elegant-objects/cactus.png"/><link href="https://cdn.jsdelivr.net/npm/tacit-css@1.9.7/dist/tacit-css.min.css" rel="stylesheet" integrity="sha384-D/LLHCkqHnoJ7y04sSEBX95s7wMjBn45wtHneRfp03QBgt6+a6Pz2eLUC4N1CAI0" crossorigin="anonymous"/>
+</head>
+<body><section><article>
+<h1 id="broken-markdown-in-comment">Broken Markdown in Comment</h1>
+<p>Comments are written in <a
+href="https://commonmark.org">Markdown</a>. A code span must be closed
+with a backtick. A link must have its text in brackets and its target in
+parentheses. An emphasis must have both its opening and its closing
+marks. Raw HTML is not allowed. Escape a backtick, a bracket, an
+asterisk, or an underscore with a backslash, if it must stay as it
+is.</p>
+<p>Incorrect:</p>
+<pre class="eo"><code># Returns `true if the [list](https://www.eolang.org is **empty.
+
+[] &gt; foo
+  42 &gt; @</code></pre>
+<p>Correct:</p>
+<pre class="eo"><code># Returns `true` if the [list](https://www.eolang.org) is **empty**.
+
+[] &gt; foo
+  42 &gt; @</code></pre>
+<p>Published on Fri Dec  4 09:12:17 UTC 2026.</p>
+</article></section></body></html>
