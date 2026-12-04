@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+lint: comment-broken-markdown
+asserts:
+  - /defects[count(defect)=1]
+  - /defects/defect[@line=2 and contains(text(), "[")]
+input: |
+  # Reads the list.
+  # See [the docs](https://www.eolang.org for details.
+
+  [] > foo
+    42 > @

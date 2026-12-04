@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+lint: comment-broken-markdown
+defects: 0
+input: |
+  # Returns `x` as a [number](https://www.eolang.org) **only** when
+  # _max_size_ is greater than x * y, while \[brackets\] stay escaped.
+  #
+  #     A code block keeps **raw `marks [as they are <b>.
+
+  [] > foo
+    42 > @

@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+lint: comment-broken-markdown
+asserts:
+  - /defects[count(defect)=1]
+  - /defects/defect[contains(text(), "<i>")]
+input: |
+  # Returns <i>true</i> if found.
+
+  [] > foo
+    42 > @
