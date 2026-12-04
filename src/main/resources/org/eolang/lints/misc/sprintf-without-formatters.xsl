@@ -17,8 +17,10 @@
   </xsl:function>
   <xsl:template match="/">
     <defects>
-      <xsl:for-each select="//o[@base='.printf'][o[not(@as)][@base='Φ.string']/o[@base='Φ.bytes']/o/text()]">
-        <xsl:variable name="text" select="o[not(@as)][@base='Φ.string']/o[@base='Φ.bytes']/o/text()"/>
+      <xsl:for-each select="//o[@base='.printf' or matches(@base, '^ξ\.[^.]+\.printf$')]">
+        <xsl:variable name="local" select="tokenize(@base, '\.')[2]"/>
+        <xsl:variable name="template" select="if (@base='.printf') then o[not(@as)][@base='Φ.string'] else ancestor::o[not(@base)][1]/o[@name=$local and @base='Φ.string'][1]"/>
+        <xsl:variable name="text" select="$template/o[@base='Φ.bytes']/o/text()"/>
         <xsl:variable name="placeholder">
           <xsl:for-each select="tokenize($text, '-')[. != '']">
             <xsl:variable name="code" select="eo:hex-to-placeholder(.)"/>
@@ -29,7 +31,7 @@
         A specifier reads as %[N$][flags][width][.precision]conversion, and a
         doubled percent is a literal one rather than the start of a specifier
         -->
-        <xsl:if test="not(matches(replace($placeholder, '%%', ''), '%(\d+\$)?[-0]*\d*(\.\d+)?[sdfxb]'))">
+        <xsl:if test="$text and not(matches(replace($placeholder, '%%', ''), '%(\d+\$)?[-0]*\d*(\.\d+)?[sdfxb]'))">
           <defect>
             <xsl:variable name="line" select="eo:lineno(@line)"/>
             <xsl:attribute name="line">
