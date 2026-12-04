@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+sheets:
+  - /org/eolang/lints/misc/sprintf-without-formatters.xsl
+defects: []
+input: |
+  [template name] > greeting
+    template.printf > @
+      * name
