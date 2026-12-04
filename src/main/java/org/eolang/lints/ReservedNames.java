@@ -35,7 +35,13 @@ final class ReservedNames extends MapEnvelope<String, String> {
      * Ctor.
      */
     ReservedNames() {
-        this(new ResourceOf("reserved.csv", new InputOf("")));
+        this(
+            new ResourceOf(
+                "reserved.csv",
+                name -> new InputOf(""),
+                ReservedNames.class
+            )
+        );
     }
 
     /**

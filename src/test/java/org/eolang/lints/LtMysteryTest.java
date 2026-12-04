@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  * {@code reserved} Maven profile, which is unavailable to the generic
  * pack runner.
  *
- * @since 0.6.1
+ * @since 0.7.0
  */
 final class LtMysteryTest {
 

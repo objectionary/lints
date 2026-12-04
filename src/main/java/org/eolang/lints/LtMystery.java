@@ -28,7 +28,7 @@ import java.util.stream.Stream;
  * Without reserved names this lint stays silent, since it cannot tell root
  * objects apart from mystery ones.
  *
- * @since 0.6.1
+ * @since 0.7.0
  */
 final class LtMystery implements Lint {
 
