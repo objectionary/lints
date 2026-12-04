@@ -207,19 +207,26 @@
     <xsl:sequence select="$f/../o[eo:abstract(.) and not(. is $f) and not(eo:test-name(@name)) and (some $n in (@name, @local)/string() satisfies $body[@base = concat('ξ.ρ.', $n) or starts-with(@base, concat('ξ.ρ.', $n, '.'))])]"/>
   </xsl:function>
   <!--
-  All formations reachable from the given ones through "eo:callees", the
-  given ones included. The $seen set guards against cycles.
+  The formations that call the given one, by its "generate-id()": the
+  call graph of the siblings reversed, which the processor builds once
+  per document, running "eo:callees" once per formation.
   -->
-  <xsl:function name="eo:reachable" as="element()*">
+  <xsl:key name="callers" match="o[eo:abstract(.)]" use="eo:callees(.)/generate-id()"/>
+  <!--
+  All formations that reach the given ones through "eo:callees", in one
+  step or more, found by walking the "callers" key backward. The $seen set
+  guards against cycles.
+  -->
+  <xsl:function name="eo:callers" as="element()*">
     <xsl:param name="todo" as="element()*"/>
     <xsl:param name="seen" as="element()*"/>
-    <xsl:variable name="next" select="(for $f in $todo return eo:callees($f)) except ($seen | $todo)"/>
+    <xsl:variable name="next" select="(for $f in $todo return key('callers', generate-id($f), root($f))) except $seen"/>
     <xsl:choose>
       <xsl:when test="empty($next)">
-        <xsl:sequence select="$seen | $todo"/>
+        <xsl:sequence select="$seen"/>
       </xsl:when>
       <xsl:otherwise>
-        <xsl:sequence select="eo:reachable($next, $seen | $todo)"/>
+        <xsl:sequence select="eo:callers($next, $seen | $next)"/>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:function>
@@ -231,7 +238,7 @@
   -->
   <xsl:function name="eo:mutual" as="element()?">
     <xsl:param name="f" as="element()"/>
-    <xsl:sequence select="(eo:callees($f)[some $g in eo:reachable(., ()) satisfies $g is $f])[1]"/>
+    <xsl:sequence select="(eo:callees($f) intersect eo:callers($f, ()))[1]"/>
   </xsl:function>
   <!--
   The package of the program, from its "+package" meta, or an empty string
