@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+lint: mystery-object
+params:
+  number: number.eo
+  bytes: bytes.eo
+  string: string.eo
+  "true": true.eo
+asserts:
+  - /defects/defect[@severity='error']
+input: |
+  [] > foo
+    bar 42 > x

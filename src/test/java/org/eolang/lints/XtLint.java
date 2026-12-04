@@ -129,6 +129,10 @@ public final class XtLint implements Xtory {
                 result = new LtReservedName(
                     (Map<String, String>) this.origin.map().get("params")
                 );
+            } else if ("mystery-object".equals(this.name())) {
+                result = new LtMystery(
+                    (Map<String, String>) this.origin.map().get("params")
+                );
             } else {
                 throw new IllegalStateException(
                     String.format(

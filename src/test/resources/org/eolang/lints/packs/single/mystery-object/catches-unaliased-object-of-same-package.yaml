@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+lint: mystery-object
+params:
+  number: number.eo
+  bytes: bytes.eo
+  string: string.eo
+  "true": true.eo
+asserts:
+  - /defects[count(defect)=1]
+input: |
+  +package qux
+
+  [] > foo
+    sibling 1 > x
