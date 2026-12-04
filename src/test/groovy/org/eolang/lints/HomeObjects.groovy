@@ -32,6 +32,11 @@ final class HomeObjects {
   private static final Pattern HOME_OBJECTS = Pattern.compile(".*/downloaded/home/objects")
 
   /**
+   * Root home object file, without a dotted method prefix.
+   */
+  private static final Pattern ROOT = Pattern.compile("[^.]+\\.eo")
+
+  /**
    * Non-unix file separators.
    */
   private static final Pattern NON_UNIX = Pattern.compile("\\\\")
@@ -131,25 +136,25 @@ final class HomeObjects {
   }
 
   /**
-   * High-level object names in XMIR.
+   * High-level object names in XMIR, only for root home objects.
    * @param xmir XMIR
    * @param path EO source file path
    * @return Map of object names in XMIR
    */
   private static Map<String, String> namesInXmir(final XML xmir, final Path path) {
     final Map<String, String> names = new HashMap<>(64)
-    new Xnav(xmir.inner()).path("/object/o/@name")
-      .map(oname -> oname.text().get())
-      .forEach(
-        oname ->
-          names[oname] = HOME_OBJECTS.matcher(
-            NON_UNIX.matcher(path.toString()).replaceAll("/")
-          )
-            .replaceFirst("")
-            .substring(1)
-            .replace("/", ".")
-            .replace("\"", ".")
-      )
+    final String relative = HOME_OBJECTS.matcher(
+      NON_UNIX.matcher(path.toString()).replaceAll("/")
+    )
+      .replaceFirst("")
+      .substring(1)
+      .replace("/", ".")
+      .replace("\"", ".")
+    if (ROOT.matcher(relative).matches()) {
+      new Xnav(xmir.inner()).path("/object/o/@name")
+        .map(oname -> oname.text().get())
+        .forEach(oname -> names[oname] = relative)
+    }
     return names
   }
 }

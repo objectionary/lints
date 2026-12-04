@@ -55,6 +55,18 @@ final class HomeNamesTest {
     )
   }
 
+  @Timeout(unit = TimeUnit.MINUTES, value = 3L)
+  @Test
+  void skipsMethodsOfHomeObjects(@TempDir final Path temp) {
+    final String csv = temp.resolve("reserved.csv").toString()
+    new HomeNames(csv, homeLocation()).placeCsv()
+    MatcherAssert.assertThat(
+      "Methods of home objects are reserved, but they should not",
+      new ReservedNames(csv).values(),
+      Matchers.everyItem(Matchers.hasToString(Matchers.matchesRegex("[^.]+\\.eo")))
+    )
+  }
+
   /**
    * Home location.
    *

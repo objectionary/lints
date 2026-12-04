@@ -11,6 +11,7 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Lint for reserved names.
@@ -48,7 +49,16 @@ final class LtReservedName implements Lint {
 
     @Override
     public Collection<Defect> defects(final XML xmir) throws IOException {
-        return new Xnav(xmir.inner()).path("//o[@name or @local]").filter(
+        final Xnav xml = new Xnav(xmir.inner());
+        final String pkg = xml.path("/object/metas/meta[head='package']/tail")
+            .findFirst()
+            .flatMap(Xnav::text)
+            .map(tail -> String.format("%s.", tail))
+            .orElse("");
+        return Stream.concat(
+            xml.path("/object/o[@name]").filter(object -> !this.defining(object, pkg)),
+            xml.path("//o/o[@name or @local]")
+        ).filter(
             object -> LtReservedName.objectName(object)
                 .map(this.reserved::containsKey)
                 .orElse(false)
@@ -77,6 +87,12 @@ final class LtReservedName implements Lint {
     @Override
     public Fix fix() {
         return new FxEmpty();
+    }
+
+    private boolean defining(final Xnav object, final String pkg) {
+        return LtReservedName.objectName(object).map(
+            name -> String.format("%s%s.eo", pkg, name).equals(this.reserved.get(name))
+        ).orElse(false);
     }
 
     private static Optional<String> objectName(final Xnav object) {
