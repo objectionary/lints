@@ -11,6 +11,5 @@ input: |
   +spdx SPDX-License-Identifier: MIT
   +package org.foo
 
-  # Not-a-number.
   [] > nan
     52 > x
