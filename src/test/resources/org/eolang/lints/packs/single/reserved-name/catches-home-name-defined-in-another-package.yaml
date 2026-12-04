@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+lint: reserved-name
+params:
+  nan: nan.eo
+asserts:
+  - /defects[count(defect)=1]
+input: |
+  +spdx SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+  +spdx SPDX-License-Identifier: MIT
+  +package org.foo
+
+  # Not-a-number.
+  [] > nan
+    52 > x
