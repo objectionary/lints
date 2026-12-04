@@ -61,6 +61,7 @@ import org.yaml.snakeyaml.Yaml;
  * @since 0.0.1
  * @checkstyle ClassFanOutComplexityCheck (500 lines)
  */
+@SuppressWarnings("PMD.GodClass")
 final class LtByXslTest {
 
     @Test
@@ -409,6 +410,29 @@ final class LtByXslTest {
                 new XMLDocument(new Xembler(dirs).xml())
             ),
             "Large XMIR with many nested named objects must not time out for named-object-abstract-nested lint"
+        );
+    }
+
+    @Test
+    @Timeout(30L)
+    void checksUnoptimizableRecursionLintOnManyMutualSiblingsInReasonableTime() {
+        final int count = 200;
+        final StringBuilder program = new StringBuilder(String.format("[] > app%n"));
+        for (int idx = 0; idx < count; idx += 1) {
+            program.append(
+                String.format(
+                    "  [n] > f%d%n    if. > @%n      n.eq 0%n      ^.f%d (n.minus 1)%n      ^.f%d (n.minus 1)%n",
+                    idx, (idx + 1) % count, (idx + 7) % count
+                )
+            );
+        }
+        program.append(String.format("  f0 9 > @%n"));
+        MatcherAssert.assertThat(
+            "Many mutually recursive siblings must not time out for unoptimizable-recursion lint",
+            new LtByXsl("design/unoptimizable-recursion").defects(
+                new EoProgram("mutual.eo", new InputOf(program.toString())).parse()
+            ),
+            Matchers.hasSize(count)
         );
     }
 
