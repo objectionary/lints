@@ -10,6 +10,8 @@ import java.io.IOException;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -17,6 +19,7 @@ import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.w3c.dom.Node;
 
 /**
  * Tests for {@link LtThrottled}.
@@ -75,6 +78,18 @@ final class LtThrottledTest {
     }
 
     @Test
+    void doesNotShareDocumentWithLint() throws IOException {
+        final XML xmir = new XMLDocument("<o name='a'><o name='b'/></o>");
+        final LtThrottledTest.LtSeeing seeing = new LtThrottledTest.LtSeeing();
+        new LtThrottled(seeing, Duration.ofSeconds(10L)).defects(xmir);
+        MatcherAssert.assertThat(
+            "The lint must not read the same DOM that the caller keeps reading",
+            seeing.seen.get(0),
+            Matchers.not(Matchers.sameInstance(xmir.inner()))
+        );
+    }
+
+    @Test
     void keepsNameOfLint() {
         MatcherAssert.assertThat(
             "The name of the lint must stay the same",
@@ -123,6 +138,47 @@ final class LtThrottledTest {
                 this.interrupted.countDown();
                 Thread.currentThread().interrupt();
             }
+            return Collections.emptyList();
+        }
+
+        @Override
+        public String motive() {
+            return "";
+        }
+
+        @Override
+        public Fix fix() {
+            return new FxEmpty();
+        }
+    }
+
+    /**
+     * Lint that remembers the DOM nodes it reads.
+     *
+     * @since 0.6.3
+     */
+    private static final class LtSeeing implements Lint {
+
+        /**
+         * DOM nodes the lint has read.
+         */
+        private final List<Node> seen;
+
+        /**
+         * Ctor.
+         */
+        LtSeeing() {
+            this.seen = new CopyOnWriteArrayList<>();
+        }
+
+        @Override
+        public String name() {
+            return "seeing";
+        }
+
+        @Override
+        public Collection<Defect> defects(final XML xmir) {
+            this.seen.add(xmir.inner());
             return Collections.emptyList();
         }
 

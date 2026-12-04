@@ -5,6 +5,7 @@
 package org.eolang.lints;
 
 import com.jcabi.xml.XML;
+import com.jcabi.xml.XMLDocument;
 import java.io.IOException;
 import java.time.Duration;
 import java.util.Collection;
@@ -24,7 +25,8 @@ import java.util.concurrent.TimeoutException;
  * suppressed with {@code +unlint}, as any other defect of that lint. The
  * decoratee is interrupted, but an XSL transformation does not react to
  * interruption, so it may keep running in a daemon thread until it is done,
- * while the build goes on.</p>
+ * while the build goes on. That is why the decoratee gets its own copy of
+ * the document, which nobody else reads.</p>
  *
  * <p>This class is thread-safe.</p>
  *
@@ -85,8 +87,9 @@ final class LtThrottled implements Lint {
 
     @Override
     public Collection<Defect> defects(final XML xmir) throws IOException {
+        final XML copy = new XMLDocument(xmir.deepCopy());
         final Future<Collection<Defect>> future = LtThrottled.THREADS.submit(
-            () -> this.origin.defects(xmir)
+            () -> this.origin.defects(copy)
         );
         Collection<Defect> defects;
         try {
