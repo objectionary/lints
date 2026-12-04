@@ -216,6 +216,7 @@
       <groupId>com.yegor256</groupId>
       <artifactId>tojos</artifactId>
       <version>0.20.1</version>
+      <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>com.google.guava</groupId>

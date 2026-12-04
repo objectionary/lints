@@ -65,6 +65,10 @@ final class MotivesTest {
         final LtUnlintNonExistingDefect extra = new LtUnlintNonExistingDefect(new MonoLints());
         map.put(extra.name(), extra);
         map.put("reserved-name", new LtReservedName(Map.of("true", "true.eo")));
+        map.put(
+            "mystery-object",
+            new LtMystery(Map.of("number", "number.eo", "bytes", "bytes.eo"))
+        );
         return map;
     }
 
