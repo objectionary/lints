@@ -63,6 +63,7 @@ final class MonoLints extends IterableEnvelope<Lint> {
         try {
             return List.of(
                 new LtAsciiOnly(),
+                new LtBrokenMarkdown(),
                 new LtReservedName(),
                 new LtSyntaxVersion(),
                 new LtTestNotVerb(),

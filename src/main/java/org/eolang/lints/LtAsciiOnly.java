@@ -51,7 +51,7 @@ final class LtAsciiOnly implements Lint {
             while (!lines[idx].contains(chr)) {
                 idx += 1;
             }
-            final int line = LtAsciiOnly.lineOf(new LineOf(comment).value(), lines.length, idx);
+            final int line = new CommentLine(new LineOf(comment).value(), lines.length).number(idx);
             defects.add(
                 new Defect.Default(
                     "ascii-only",
@@ -82,16 +82,5 @@ final class LtAsciiOnly implements Lint {
     @Override
     public Fix fix() {
         return new FxEmpty();
-    }
-
-    private static int lineOf(final int last, final int total, final int idx) {
-        final int first = last - total + 1;
-        final int line;
-        if (last > 0 && first > 0) {
-            line = first + idx;
-        } else {
-            line = last;
-        }
-        return line;
     }
 }
