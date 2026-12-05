@@ -110,12 +110,8 @@ final class LtMystery implements Lint {
 
     private static Set<String> known(final Xnav xml) {
         return Stream.of(
-            xml.path("//o[@name]").map(
-                object -> object.attribute("name").text().map(
-                    name -> name.replaceFirst("^v🌵", "")
-                )
-            ),
-            xml.path("//o[@local]").map(object -> object.attribute("local").text()),
+            xml.path("/object[not(metas/meta[head='package'])]/o[@name]")
+                .map(object -> object.attribute("name").text()),
             xml.path("/object/metas/meta[head='alias']/part").map(
                 part -> part.text().flatMap(LtMystery::bare)
             )
