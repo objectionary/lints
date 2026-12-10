@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+sheets:
+  - /org/eolang/lints/names/shadowed-attribute.xsl
+asserts:
+  - /defects[count(defect)=1]
+  - /defects/defect[contains(text(), 'of the anonymous object shadows')]
+input: |
+  [x] > foo
+    bar > @
+      [x] >>
+        x > @

@@ -17,20 +17,26 @@
   the nearest enclosing formation is reported, sibling formations are
   never compared, and special names, like "φ", "ρ" and the ones the
   parser generates, are skipped, since the programmer doesn't pick them.
+  A receiver, like "text" in "[^text]", is "ρ" with a local name, and
+  it is compared by that name, since the programmer picks it.
   -->
-  <xsl:key name="attributes" match="o[@name and ancestor::o[not(@base)]]" use="concat(generate-id(ancestor::o[not(@base)][1]), '|', eo:written(.))"/>
+  <xsl:key name="attributes" match="o[eo:shadowable(.) and ancestor::o[not(@base)]]" use="concat(generate-id(ancestor::o[not(@base)][1]), '|', eo:written(.))"/>
   <xsl:function name="eo:written" as="xs:string">
     <xsl:param name="o"/>
     <xsl:sequence select="eo:void-title(($o/@local, $o/@name)[1])"/>
   </xsl:function>
+  <xsl:function name="eo:shadowable" as="xs:boolean">
+    <xsl:param name="o"/>
+    <xsl:sequence select="exists($o/@name) and not(eo:special(eo:written($o)))"/>
+  </xsl:function>
   <xsl:function name="eo:owner" as="xs:string">
     <xsl:param name="formation"/>
-    <xsl:variable name="name" select="($formation/@local, $formation/@name)[1]"/>
+    <xsl:variable name="name" select="($formation/@local, $formation/@name[not(contains(., '🌵'))])[1]"/>
     <xsl:sequence select="if ($name) then concat('object ', eo:escape($name)) else 'anonymous object'"/>
   </xsl:function>
   <xsl:template match="/">
     <defects>
-      <xsl:for-each select="//o[@name and ancestor::o[not(@base)] and not(eo:special(eo:written(.)))]">
+      <xsl:for-each select="//o[eo:shadowable(.) and ancestor::o[not(@base)]]">
         <xsl:variable name="name" select="eo:written(.)"/>
         <xsl:variable name="inner" select="ancestor::o[not(@base)][1]"/>
         <xsl:variable name="outer" select="($inner/ancestor::o[not(@base)][exists(key('attributes', concat(generate-id(.), '|', $name)))])[last()]"/>

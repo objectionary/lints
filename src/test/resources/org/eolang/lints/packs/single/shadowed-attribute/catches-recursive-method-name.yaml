@@ -16,5 +16,5 @@ input: |
     [size] > read
       [data] > input-block
         [size] > read
-          data > @
+          ^.data > @
       input-block 1 > @
