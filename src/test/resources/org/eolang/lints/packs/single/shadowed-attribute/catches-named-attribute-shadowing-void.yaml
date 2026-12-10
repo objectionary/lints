@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+sheets:
+  - /org/eolang/lints/names/shadowed-attribute.xsl
+defects:
+  - severity: warning
+    line: 3
+input: |
+  [n] > foo
+    [] > bar
+      5 > n
