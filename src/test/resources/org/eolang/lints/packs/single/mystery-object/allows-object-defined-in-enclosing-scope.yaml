@@ -7,7 +7,6 @@ params:
   bytes: bytes.eo
   string: string.eo
   "true": true.eo
-skip-errors: true
 asserts:
   - /defects[count(defect)=0]
 input: |
@@ -15,4 +14,4 @@ input: |
     [t] > bar
       t > @
     [] > inner
-      bar 7 > x
+      ^.bar 7 > x

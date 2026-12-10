@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+lint: mystery-object
+params:
+  number: number.eo
+  bytes: bytes.eo
+asserts:
+  - /defects[count(defect)=1]
+  - /defects/defect[@line='5' and contains(., '"subtotal"')]
+input: |
+  [] > invoice
+    [] > pricing
+      42 > subtotal
+      subtotal > @
+    subtotal > @

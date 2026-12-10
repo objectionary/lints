@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+lint: mystery-object
+params:
+  number: number.eo
+asserts:
+  - /defects[count(defect)=0]
+input: |
+  [steps] > countdown
+    countdown steps.previous > next
