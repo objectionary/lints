@@ -204,8 +204,14 @@
     </dependency>
     <dependency>
       <groupId>org.apache.opennlp</groupId>
-      <artifactId>opennlp-tools</artifactId>
-      <version>2.5.13</version>
+      <artifactId>opennlp-runtime</artifactId>
+      <version>3.0.0</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.opennlp</groupId>
+      <artifactId>opennlp-ml-perceptron</artifactId>
+      <version>3.0.0</version>
+      <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>org.commonmark</groupId>
@@ -275,6 +281,12 @@
       <artifactId>language-en</artifactId>
       <version>6.8</version>
       <scope>test</scope>
+      <exclusions>
+        <exclusion>
+          <groupId>org.apache.opennlp</groupId>
+          <artifactId>opennlp-tools</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
     <dependency>
       <groupId>com.jcabi</groupId>
