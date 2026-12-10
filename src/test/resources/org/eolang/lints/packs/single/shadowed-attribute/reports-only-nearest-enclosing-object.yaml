@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+sheets:
+  - /org/eolang/lints/names/shadowed-attribute.xsl
+asserts:
+  - /defects[count(defect)=2]
+  - >-
+    /defects/defect[contains(text(), '"middle" shadows')
+    and contains(text(), 'enclosing object "outer"')]
+  - >-
+    /defects/defect[contains(text(), '"inner" shadows')
+    and contains(text(), 'enclosing object "middle"')]
+input: |
+  [k] > outer
+    [k] > middle
+      [k] > inner
+        k > @

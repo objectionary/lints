@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+sheets:
+  - /org/eolang/lints/names/shadowed-attribute.xsl
+asserts:
+  - /defects[count(defect)=2]
+  - >-
+    /defects/defect[contains(text(), '"read" of the object "input-block"')
+    and contains(text(), 'enclosing object "stream"')]
+  - >-
+    /defects/defect[contains(text(), '"size" of the object "read"')
+    and contains(text(), 'enclosing object "read"')]
+input: |
+  [] > stream
+    [size] > read
+      [data] > input-block
+        [size] > read
+          data > @
+      input-block 1 > @
