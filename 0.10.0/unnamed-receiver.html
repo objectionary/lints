@@ -1,0 +1,23 @@
+<html>
+<head>
+<meta charset="UTF-8"/>
+<title>lints</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="shortcut icon" href="https://www.yegor256.com/images/books/elegant-objects/cactus.png"/><link href="https://cdn.jsdelivr.net/npm/tacit-css@1.9.7/dist/tacit-css.min.css" rel="stylesheet" integrity="sha384-D/LLHCkqHnoJ7y04sSEBX95s7wMjBn45wtHneRfp03QBgt6+a6Pz2eLUC4N1CAI0" crossorigin="anonymous"/>
+</head>
+<body><section><article>
+<h1 id="unnamed-receiver">Unnamed Receiver</h1>
+<p>An object that declares its receiver as a bare <code>^</code> in the
+list of voids and then reads it must give the receiver a name. Such code
+is legal, but a bare <code>^</code> only says that some parent is meant,
+and a reader has to work out which one. A name, like <code>p</code> in
+<code>[^p x]</code>, sits next to the other voids and reads like any of
+them.</p>
+<p>Incorrect:</p>
+<pre class="eo"><code>[^ x] &gt; foo
+  ^.bar &gt; @</code></pre>
+<p>Correct:</p>
+<pre class="eo"><code>[^p x] &gt; foo
+  p.bar &gt; @</code></pre>
+<p>Published on Fri Dec 11 09:41:33 UTC 2026.</p>
+</article></section></body></html>
