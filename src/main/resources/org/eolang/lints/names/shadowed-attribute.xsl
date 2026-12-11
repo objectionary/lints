@@ -20,9 +20,9 @@
   A receiver, like "text" in "[^text]", is "ρ" with a local name, and
   it is compared by that name, since the programmer picks it.
   When no enclosing formation has the name, it is compared with the
-  names of the top-level objects of the file, since inside the nested
-  formation the name no longer means the top-level object. A top-level
-  object itself is never reported, since nothing encloses it.
+  name of the top-level object of the file, since inside the nested
+  formation the name no longer means the top-level object. The
+  top-level object itself is never reported, since nothing encloses it.
   -->
   <xsl:key name="attributes" match="o[eo:shadowable(.) and ancestor::o[not(@base)]]" use="concat(generate-id(ancestor::o[not(@base)][1]), '|', eo:written(.))"/>
   <xsl:function name="eo:written" as="xs:string">
