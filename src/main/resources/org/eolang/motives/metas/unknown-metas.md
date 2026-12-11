@@ -12,6 +12,7 @@ The following metas are supported:
 * `+unlint`
 * `+probe`
 * `+syntax`
+* `+internal`
 
 Incorrect:
 
@@ -34,6 +35,7 @@ Correct:
 +home https://earth.com
 +unlint unsorted-metas
 +syntax 0.1.0
++internal
 
 [] > foo
 ```

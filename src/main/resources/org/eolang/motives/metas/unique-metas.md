@@ -6,3 +6,4 @@ The following metas must be unique in an `.eo` source file:
 * `+architect`
 * `+home`
 * `+package`
+* `+internal`
