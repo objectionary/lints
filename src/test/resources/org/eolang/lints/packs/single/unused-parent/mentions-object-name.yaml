@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+sheets:
+  - /org/eolang/lints/misc/unused-parent.xsl
+asserts:
+  - /defects[count(defect)=1]
+  - >-
+    /defects/defect[normalize-space()=
+    'The object "foo" declares its parent as "^" in the list of voids,
+    but never reads it, remove it from there']
+input: |
+  [^ x] > foo
+    x > @
