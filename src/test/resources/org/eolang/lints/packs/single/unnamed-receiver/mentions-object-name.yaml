@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+sheets:
+  - /org/eolang/lints/names/unnamed-receiver.xsl
+asserts:
+  - /defects[count(defect)=1]
+  - >-
+    /defects/defect[normalize-space()=
+    'The object "foo" reads its receiver through a bare "^",
+    name it in the list of voids, like "[^p]", and read it as "p"']
+input: |
+  [^ x] > foo
+    ^.bar > @
