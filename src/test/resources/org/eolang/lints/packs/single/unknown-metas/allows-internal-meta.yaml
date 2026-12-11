@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+sheets:
+  - /org/eolang/lints/metas/unknown-metas.xsl
+defects: 0
+input: |
+  +package directory.walk
+  +internal
+
+  # Picks one entry.
+  [folder accum rel] > picked
+    folder > @

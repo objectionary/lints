@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+sheets:
+  - /org/eolang/lints/metas/unique-metas.xsl
+defects:
+  - severity: error
+    line: 3
+input: |
+  +package test
+  +internal
+  +internal
+
+  [] > main
+    (stdout "Hello, world!").print > @
