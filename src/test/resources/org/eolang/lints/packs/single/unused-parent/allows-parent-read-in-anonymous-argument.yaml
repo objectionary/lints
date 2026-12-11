@@ -6,6 +6,6 @@ sheets:
 defects: 0
 input: |
   [^p x] > foo
-    x.plus
+    x.plus > @
       [] >>
         p.bar > @
