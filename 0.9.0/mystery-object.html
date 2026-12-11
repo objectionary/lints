@@ -1,0 +1,33 @@
+<html>
+<head>
+<meta charset="UTF-8"/>
+<title>lints</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="shortcut icon" href="https://www.yegor256.com/images/books/elegant-objects/cactus.png"/><link href="https://cdn.jsdelivr.net/npm/tacit-css@1.9.7/dist/tacit-css.min.css" rel="stylesheet" integrity="sha384-D/LLHCkqHnoJ7y04sSEBX95s7wMjBn45wtHneRfp03QBgt6+a6Pz2eLUC4N1CAI0" crossorigin="anonymous"/>
+</head>
+<body><section><article>
+<h1 id="mystery-object">Mystery object</h1>
+<p>Every object referred to by a bare name must be defined in the
+program, imported with <code>+alias</code>, or be a root object <a
+href="https://github.com/objectionary/home/tree/master/objects">located
+in home</a>. Otherwise, the parser turns the name into
+<code>Φ.NAME</code>, which points nowhere at runtime.</p>
+<p>Incorrect:</p>
+<pre class="eo"><code># Foo.
+
+[] &gt; foo
+  bar 42 &gt; x</code></pre>
+<p>Here, <code>bar</code> is neither defined in the program, nor
+imported, nor a root object of home.</p>
+<p>Correct:</p>
+<pre class="eo"><code># Foo.
+
+[] &gt; foo
+  [t] &gt; bar
+    t &gt; @
+  bar 42 &gt; x</code></pre>
+<p>Objects of nested home packages, like <code>as-number</code> in
+<code>bytes</code>, are not root objects, so they must be imported with
+<code>+alias</code>.</p>
+<p>Published on Fri Dec 11 08:50:04 UTC 2026.</p>
+</article></section></body></html>
