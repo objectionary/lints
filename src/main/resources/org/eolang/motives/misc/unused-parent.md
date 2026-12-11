@@ -5,7 +5,7 @@ as a bare `^` or with a name, like `^p`, must read it.
 Such a declaration turns the object into something that must be
 dispatched off a parent, yet when nothing in its body,
 nor in any object nested inside it, reads that parent,
-a reader is left guessing why it was declared.
+a reader is left guessing why the object declares it.
 
 Incorrect:
 
