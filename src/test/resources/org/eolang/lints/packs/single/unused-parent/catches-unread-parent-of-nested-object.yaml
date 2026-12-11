@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+sheets:
+  - /org/eolang/lints/misc/unused-parent.xsl
+asserts:
+  - /defects[count(defect)=1]
+  - /defects/defect[@line='3']
+input: |
+  [^p x] > foo
+    p.bar > baz
+    [^q y] > in
+      y > @

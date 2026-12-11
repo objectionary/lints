@@ -7,27 +7,16 @@
   <xsl:import href="/org/eolang/funcs/lineno.xsl"/>
   <xsl:import href="/org/eolang/funcs/escape.xsl"/>
   <xsl:import href="/org/eolang/funcs/defect-context.xsl"/>
+  <xsl:import href="/org/eolang/funcs/receiver.xsl"/>
   <xsl:output encoding="UTF-8" method="xml"/>
   <!--
   A formation that declares its receiver as a bare "^", like "[^ x]",
   and then reads it, must give it a name, like "[^p x]", and read it as
   "p". The parser turns both "^.bar" and "p.bar" into "ξ.ρ.bar" and keeps
   the name only in "@local" of the "ρ" void, thus a read of the receiver
-  of an unnamed one is always written as a bare "^". A read reaches the
-  receiver of the formation when it makes more "ρ" hops than there are
-  formations between it and the formation, and none of those formations
-  declares a receiver of its own, which would stop the hops.
+  of an unnamed one is always written as a bare "^". Only a read that
+  surely reaches the receiver, as "eo:reaches" tells, is reported.
   -->
-  <xsl:function name="eo:hops" as="xs:integer">
-    <xsl:param name="base" as="xs:string"/>
-    <xsl:sequence select="xs:integer(string-length(replace($base, '^ξ((\.ρ)+)(\..*)?$', '$1')) div 2)"/>
-  </xsl:function>
-  <xsl:function name="eo:reaches" as="xs:boolean">
-    <xsl:param name="read" as="element()"/>
-    <xsl:param name="formation" as="element()"/>
-    <xsl:variable name="between" select="$read/ancestor::o[not(@base)][ancestor::o[. is $formation]]"/>
-    <xsl:sequence select="eo:hops($read/@base) gt count($between) and not($between/o[@name='ρ' and @base='∅'])"/>
-  </xsl:function>
   <xsl:function name="eo:owner" as="xs:string">
     <xsl:param name="formation"/>
     <xsl:variable name="name" select="($formation/@local, $formation/@name)[1]"/>
