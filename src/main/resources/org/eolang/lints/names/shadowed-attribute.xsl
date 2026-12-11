@@ -19,6 +19,10 @@
   parser generates, are skipped, since the programmer doesn't pick them.
   A receiver, like "text" in "[^text]", is "ρ" with a local name, and
   it is compared by that name, since the programmer picks it.
+  When no enclosing formation has the name, it is compared with the
+  names of the top-level objects of the file, since inside the nested
+  formation the name no longer means the top-level object. A top-level
+  object itself is never reported, since nothing encloses it.
   -->
   <xsl:key name="attributes" match="o[eo:shadowable(.) and ancestor::o[not(@base)]]" use="concat(generate-id(ancestor::o[not(@base)][1]), '|', eo:written(.))"/>
   <xsl:function name="eo:written" as="xs:string">
@@ -40,7 +44,8 @@
         <xsl:variable name="name" select="eo:written(.)"/>
         <xsl:variable name="inner" select="ancestor::o[not(@base)][1]"/>
         <xsl:variable name="outer" select="($inner/ancestor::o[not(@base)][exists(key('attributes', concat(generate-id(.), '|', $name)))])[last()]"/>
-        <xsl:if test="$outer">
+        <xsl:variable name="top" select="not($outer) and exists(/object/o[eo:shadowable(.) and eo:written(.) = $name])"/>
+        <xsl:if test="$outer or $top">
           <xsl:variable name="line" select="eo:lineno(@line)"/>
           <defect>
             <xsl:attribute name="line">
@@ -56,10 +61,18 @@
             <xsl:value-of select="eo:escape($name)"/>
             <xsl:text> of the </xsl:text>
             <xsl:value-of select="eo:owner($inner)"/>
-            <xsl:text> shadows the attribute </xsl:text>
-            <xsl:value-of select="eo:escape($name)"/>
-            <xsl:text> of its enclosing </xsl:text>
-            <xsl:value-of select="eo:owner($outer)"/>
+            <xsl:choose>
+              <xsl:when test="$outer">
+                <xsl:text> shadows the attribute </xsl:text>
+                <xsl:value-of select="eo:escape($name)"/>
+                <xsl:text> of its enclosing </xsl:text>
+                <xsl:value-of select="eo:owner($outer)"/>
+              </xsl:when>
+              <xsl:otherwise>
+                <xsl:text> shadows the top-level object </xsl:text>
+                <xsl:value-of select="eo:escape($name)"/>
+              </xsl:otherwise>
+            </xsl:choose>
           </defect>
         </xsl:if>
       </xsl:for-each>

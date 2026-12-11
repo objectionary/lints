@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+sheets:
+  - /org/eolang/lints/names/shadowed-attribute.xsl
+asserts:
+  - /defects[count(defect)=1]
+  - /defects/defect[@line='3']
+  - >-
+    /defects/defect[normalize-space()=
+    'The attribute "foo" of the object "bar" shadows
+    the top-level object "foo"']
+input: |
+  [x] > foo
+    [] > bar
+      42 > foo
