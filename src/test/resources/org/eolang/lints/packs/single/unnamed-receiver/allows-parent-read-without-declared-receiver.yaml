@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+sheets:
+  - /org/eolang/lints/names/unnamed-receiver.xsl
+defects: 0
+input: |
+  [] > outer
+    5 > bar
+    [x] > foo
+      ^.bar > @
