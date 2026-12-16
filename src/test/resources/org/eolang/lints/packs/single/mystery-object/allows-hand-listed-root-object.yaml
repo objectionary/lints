@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+# Root object 'list' of objectionary/eo is listed by hand in
+# home-object.xsl, before any release of home brings it in (#1930).
+---
+lint: mystery-object
+params:
+  number: number.eo
+asserts:
+  - /defects[count(defect)=0]
+input: |
+  [] > foo
+    list * > x
