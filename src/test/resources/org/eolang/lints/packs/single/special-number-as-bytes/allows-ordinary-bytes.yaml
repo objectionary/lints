@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+sheets:
+  - /org/eolang/lints/misc/special-number-as-bytes.xsl
+defects: 0
+input: |
+  [] > app
+    7F-F8-00-00-00-00-00-01 > x
+    7F-F0-00-00 > y
+    3.14 > z
