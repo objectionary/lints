@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: errata-ai/vale-action@v3.0.0
+      - uses: errata-ai/vale-action@v3.0.1
         with:
           version: '3.27.0'
           files: 'src/main/resources/org/eolang/motives'
