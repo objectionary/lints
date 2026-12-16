@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+# Root object 'list' from objectionary/eo
+# does not require +package meta (#1930).
+---
+sheets:
+  - /org/eolang/lints/metas/mandatory-package.xsl
+defects: 0
+input: |
+  +home https://github.com/objectionary/eo
+
+  [] > list

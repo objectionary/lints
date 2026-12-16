@@ -25,6 +25,8 @@ import java.util.stream.Stream;
  * of the home repository. The parser turns such a name into {@code Φ.NAME},
  * which points nowhere at runtime. Objects of nested home packages, like
  * {@code bytes.as-number}, are not root objects and need an alias.
+ * Root objects listed by hand in {@link HomeRoots} count as well, since a
+ * new root object reaches the reserved names only with a release of home.
  * Without reserved names this lint stays silent, since it cannot tell root
  * objects apart from mystery ones.
  *
@@ -44,6 +46,11 @@ final class LtMystery implements Lint {
     private final Map<String, String> reserved;
 
     /**
+     * Root objects listed by hand.
+     */
+    private final Collection<String> roots;
+
+    /**
      * Ctor.
      */
     LtMystery() {
@@ -56,7 +63,18 @@ final class LtMystery implements Lint {
      * @param names Reserved names
      */
     LtMystery(final Map<String, String> names) {
+        this(names, new HomeRoots());
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param names Reserved names
+     * @param listed Root objects listed by hand
+     */
+    LtMystery(final Map<String, String> names, final Collection<String> listed) {
         this.reserved = names;
+        this.roots = listed;
     }
 
     @Override
@@ -105,7 +123,8 @@ final class LtMystery implements Lint {
     }
 
     private boolean root(final String name) {
-        return String.format("%s.eo", name).equals(this.reserved.get(name));
+        return String.format("%s.eo", name).equals(this.reserved.get(name))
+            || this.roots.contains(name);
     }
 
     private static Set<String> known(final Xnav xml) {
