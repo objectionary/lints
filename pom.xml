@@ -210,7 +210,7 @@
     <dependency>
       <groupId>org.apache.opennlp</groupId>
       <artifactId>opennlp-ml-perceptron</artifactId>
-      <version>3.0.0</version>
+      <version>3.0.1</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
