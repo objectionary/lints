@@ -1,0 +1,25 @@
+<html>
+<head>
+<meta charset="UTF-8"/>
+<title>lints</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="shortcut icon" href="https://www.yegor256.com/images/books/elegant-objects/cactus.png"/><link href="https://cdn.jsdelivr.net/npm/tacit-css@1.9.7/dist/tacit-css.min.css" rel="stylesheet" integrity="sha384-D/LLHCkqHnoJ7y04sSEBX95s7wMjBn45wtHneRfp03QBgt6+a6Pz2eLUC4N1CAI0" crossorigin="anonymous"/>
+</head>
+<body><section><article>
+<h1 id="special-number-as-bytes">Special Number as Bytes</h1>
+<p>The special numbers NaN, positive infinity, and negative infinity
+have names in the home objects: <code>Q.nan</code>, <code>Q.pinf</code>,
+and <code>Q.ninf</code>. Spelling out their IEEE 754 bytes hides what
+the value means.</p>
+<p>Incorrect:</p>
+<pre class="eo"><code>[] &gt; app
+  7F-F8-00-00-00-00-00-00 &gt; x
+  7F-F0-00-00-00-00-00-00 &gt; y
+  FF-F0-00-00-00-00-00-00 &gt; z</code></pre>
+<p>Correct:</p>
+<pre class="eo"><code>[] &gt; app
+  Q.nan &gt; x
+  Q.pinf &gt; y
+  Q.ninf &gt; z</code></pre>
+<p>Published on Sun Dec 20 18:06:29 UTC 2026.</p>
+</article></section></body></html>
