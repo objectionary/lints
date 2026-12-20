@@ -3,7 +3,7 @@
 * SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
 * SPDX-License-Identifier: MIT
 -->
-<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:eo="https://www.eolang.org" id="excessive-visibility" version="2.0">
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:eo="https://www.eolang.org" xmlns:xs="http://www.w3.org/2001/XMLSchema" id="excessive-visibility" version="2.0" exclude-result-prefixes="xs">
   <xsl:import href="/org/eolang/parser/_funcs.xsl"/>
   <xsl:import href="/org/eolang/funcs/lineno.xsl"/>
   <xsl:import href="/org/eolang/funcs/escape.xsl"/>
@@ -26,6 +26,24 @@
         <xsl:variable name="tests" select="o[eo:test-name(@name)]"/>
         <xsl:if test="exists($tests)">
           <!--
+          Postfix bases and references through the test's receiver name a
+          method at the head of the remaining path. A test application in
+          the object's own scope may reach a method directly through ξ.
+          Calls on any other receiver count from the third segment onward,
+          since the parser folds dotted calls on plain names into the base.
+          -->
+          <xsl:variable name="references" as="xs:string*">
+            <xsl:for-each select="$tests/descendant-or-self::o[@base]">
+              <xsl:sequence select="subsequence(tokenize(@base, '\.'), 3)"/>
+              <xsl:if test="matches(@base, '^(ξ(\.ρ)+\.|\.)') or (starts-with(@base, 'ξ.') and ancestor::o[eo:abstract(.)][1] is $object)">
+                <xsl:variable name="path" select="replace(@base, '^(ξ(\.ρ)*\.|\.)', '')"/>
+                <xsl:variable name="steps" select="tokenize($path, '\.')"/>
+                <xsl:sequence select="$path, (for $step in 1 to (count($steps) - 1) return string-join(subsequence($steps, 1, $step), '.'))"/>
+              </xsl:if>
+            </xsl:for-each>
+          </xsl:variable>
+          <xsl:variable name="used" select="distinct-values($references)"/>
+          <!--
           A number, string, byte array, boolean or tuple bound directly to
           the attribute is a constant, not a method: there is nothing to
           call on it from outside, so it is never "excessively visible" in
@@ -45,34 +63,7 @@
           -->
           <xsl:for-each select="o[@name and not(@base = '∅') and not(@base = $literals) and not(@name = ('φ', 'λ')) and not(eo:atom(.)) and not(@loc = $types) and not(contains(@name, '🌵')) and not(eo:test-name(@name))]">
             <xsl:variable name="attr" select="@name"/>
-            <!--
-            A test refers to a sibling method either by calling it on
-            itself, which the parser resolves into a "ξ.ρ."-prefixed chain
-            of self-references, or by chaining a dotted call onto some
-            other expression, e.g. "(phrase "x").multi-words", which the
-            parser resolves into a "."-prefixed postfix base. A test
-            written as an application, e.g. "pos.eq 6 +> can-find-space",
-            is bound in the object itself, so the parser resolves the
-            sibling into a "ξ."-prefixed base without any "ρ", which may
-            even be the base of the test itself.
-            -->
-            <xsl:variable name="used" select="$tests/descendant-or-self::o[@base and (matches(@base, '^(ξ(\.ρ)+\.|\.)') or (starts-with(@base, 'ξ.') and ancestor::o[eo:abstract(.)][1] is $object)) and (replace(@base, '^(ξ(\.ρ)*\.|\.)', '') = $attr or starts-with(replace(@base, '^(ξ(\.ρ)*\.|\.)', ''), concat($attr, '.')))]"/>
-            <!--
-            A test may also call the method on any other receiver: on the
-            name of the object, e.g. "os.is-linux", which the parser
-            resolves into "Φ.os.is-linux", on a name the test binds,
-            e.g. "c.next", resolved into "ξ.c.next", on a literal, e.g.
-            "true.or false", resolved into "Φ.true.or", or on a void or a
-            local bound to any other expression. The receiver is not
-            checked, just like the one of the postfix call above, because
-            the parser folds a call on a plain name into the base, while
-            a call on an expression stays postfix, and both are the same
-            call. So any segment of a base after its root and receiver
-            counts, whether it is the last one or the one before a
-            further dispatch, e.g. "ξ.c.next.eq".
-            -->
-            <xsl:variable name="called" select="$tests/descendant-or-self::o[@base and (some $segment in subsequence(tokenize(@base, '\.'), 3) satisfies $segment = $attr)]"/>
-            <xsl:if test="empty($used) and empty($called)">
+            <xsl:if test="not($attr = $used)">
               <xsl:element name="defect">
                 <xsl:variable name="line" select="eo:lineno(@line)"/>
                 <xsl:attribute name="line">
