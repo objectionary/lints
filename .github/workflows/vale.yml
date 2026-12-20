@@ -18,5 +18,5 @@ jobs:
           version: '3.27.0'
           files: 'src/main/resources/org/eolang/motives'
           fail_on_error: 'true'
-          reporter: 'github-pr-review'
+          reporter: 'local'
           filter_mode: 'nofilter'
