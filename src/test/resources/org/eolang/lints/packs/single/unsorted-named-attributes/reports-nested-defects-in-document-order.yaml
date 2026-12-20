@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+sheets:
+  - /org/eolang/lints/names/unsorted-named-attributes.xsl
+asserts:
+  - /defects[count(defect)=2 and defect[1]/@line='4' and defect[2]/@line='5']
+input: |
+  [] > app
+    [x] > z
+      x.plus 1 > n
+      x.times 2 > m
+    42 > a

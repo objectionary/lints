@@ -192,6 +192,7 @@
     <xsl:variable name="phi" select="$f/o[@name='φ']"/>
     <xsl:sequence select="($phi, eo:used($phi, $f, ()))/descendant-or-self::o"/>
   </xsl:function>
+  <xsl:key name="sibling-formations" match="o[eo:abstract(.) and not(eo:test-name(@name))]" use="for $name in (@name, @local) return concat(generate-id(..), ' ', $name)"/>
   <!--
   The sibling formations the given formation calls through its receiver,
   as "^.G", which the parser resolves to "xi.rho.G"; a bare "G" naming a
@@ -203,15 +204,24 @@
   -->
   <xsl:function name="eo:callees" as="element()*">
     <xsl:param name="f" as="element()"/>
-    <xsl:variable name="body" select="eo:eager($f)[@base and ancestor::o[eo:abstract(.)][1] is $f and not(ancestor-or-self::o[eo:test-name(@name)])]"/>
-    <xsl:sequence select="$f/../o[eo:abstract(.) and not(. is $f) and not(eo:test-name(@name)) and (some $n in (@name, @local)/string() satisfies $body[@base = concat('ξ.ρ.', $n) or starts-with(@base, concat('ξ.ρ.', $n, '.'))])]"/>
+    <xsl:param name="eager" as="element()*"/>
+    <xsl:variable name="body" select="$eager[starts-with(@base, 'ξ.ρ.') and ancestor::o[eo:abstract(.)][1] is $f and not(ancestor-or-self::o[eo:test-name(@name)])]"/>
+    <xsl:variable name="scope" select="concat(generate-id($f/..), ' ')"/>
+    <xsl:variable name="names" as="xs:string*">
+      <xsl:for-each select="distinct-values($body/@base)">
+        <xsl:variable name="target" select="substring-after(., 'ξ.ρ.')"/>
+        <xsl:variable name="steps" select="tokenize($target, '\.')"/>
+        <xsl:sequence select="$target, (for $step in 1 to (count($steps) - 1) return string-join(subsequence($steps, 1, $step), '.'))"/>
+      </xsl:for-each>
+    </xsl:variable>
+    <xsl:sequence select="key('sibling-formations', (for $name in distinct-values($names) return concat($scope, $name)), root($f)) except $f"/>
   </xsl:function>
   <!--
   The formations that call the given one, by its "generate-id()": the
   call graph of the siblings reversed, which the processor builds once
   per document, running "eo:callees" once per formation.
   -->
-  <xsl:key name="callers" match="o[eo:abstract(.)]" use="eo:callees(.)/generate-id()"/>
+  <xsl:key name="callers" match="o[eo:abstract(.)]" use="eo:callees(., eo:eager(.))/generate-id()"/>
   <!--
   All formations that reach the given ones through "eo:callees", in one
   step or more, found by walking the "callers" key backward. The $seen set
@@ -238,7 +248,9 @@
   -->
   <xsl:function name="eo:mutual" as="element()?">
     <xsl:param name="f" as="element()"/>
-    <xsl:sequence select="(eo:callees($f) intersect eo:callers($f, ()))[1]"/>
+    <xsl:param name="eager" as="element()*"/>
+    <xsl:variable name="callees" select="eo:callees($f, $eager)"/>
+    <xsl:sequence select="if (empty($callees)) then () else ($callees intersect eo:callers($f, ()))[1]"/>
   </xsl:function>
   <!--
   The package of the program, from its "+package" meta, or an empty string
@@ -319,7 +331,8 @@
         <xsl:variable name="root" select="o[@name='φ']"/>
         <!-- A bare name can resolve to an attribute of the current formation. -->
         <xsl:variable name="shadowed" select="o[@name = $names]/@name"/>
-        <xsl:variable name="calls" select=".//o[(some $n in $names satisfies eo:is-self-call(string(@base), $n)) and not(starts-with(@base, 'ξ.') and tokenize(@base, '\.')[2] = $shadowed) and not(ancestor::o[eo:test-name(@name)]) and ancestor::o[eo:abstract(.)][1] is current()] intersect eo:eager(.)"/>
+        <xsl:variable name="eager" select="eo:eager(.)"/>
+        <xsl:variable name="calls" select="$eager[@base and (some $n in $names satisfies eo:is-self-call(string(@base), $n)) and not(starts-with(@base, 'ξ.') and tokenize(@base, '\.')[2] = $shadowed) and not(ancestor::o[eo:test-name(@name)]) and ancestor::o[eo:abstract(.)][1] is current()]"/>
         <xsl:variable name="loops" select="($root | $root//o)[eo:is-self-tail(string(@base), $name) and eo:tail(., $root)]"/>
         <xsl:variable name="direct" select="$calls[(some $n in $names satisfies eo:is-self-direct(string(@base), $n)) and eo:tail(., $root)]"/>
         <xsl:variable name="elsewhere" select="$calls except ($root/descendant-or-self::o)"/>
@@ -331,9 +344,9 @@
         <xsl:variable name="rewritable" select="$recursive and empty(o[@name='λ']) and empty(.//o[contains(@base, 'φ')]) and (every $c in $calls satisfies $c/@base = concat('ξ.ρ.', $name))"/>
         <xsl:variable name="obstacle" select="if ($rewritable) then eo:cps-obstacle(.) else ()" as="xs:string?"/>
         <xsl:variable name="self" select="$recursive and not($rewritable and empty($obstacle))"/>
-        <xsl:variable name="partner" select="if ($self) then () else eo:mutual(.)"/>
+        <xsl:variable name="partner" select="if ($self) then () else eo:mutual(., $eager)"/>
         <xsl:variable name="partners" select="($partner/@name, $partner/@local)/string()"/>
-        <xsl:variable name="cross" select=".//o[ancestor::o[eo:abstract(.)][1] is current() and not(ancestor-or-self::o[eo:test-name(@name)]) and (some $n in $partners satisfies (@base = concat('ξ.ρ.', $n) or starts-with(@base, concat('ξ.ρ.', $n, '.'))))] intersect eo:eager(.)"/>
+        <xsl:variable name="cross" select="$eager[(some $n in $partners satisfies (@base = concat('ξ.ρ.', $n) or starts-with(@base, concat('ξ.ρ.', $n, '.')))) and ancestor::o[eo:abstract(.)][1] is current() and not(ancestor-or-self::o[eo:test-name(@name)])]"/>
         <xsl:if test="$self or exists($partner)">
           <defect>
             <xsl:variable name="line" select="eo:lineno(($calls, $cross)[1]/@line)"/>

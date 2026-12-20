@@ -69,28 +69,33 @@
       applies the attribute written right above it, so it can never move
       away from there and takes no part in the order of the attributes.
       -->
-      <xsl:for-each select="//o[eo:abstract(.) and (@local, @name)[1]]/o[(@local, @name)[1] and not(@base = '∅') and not(@pipe) and not(eo:special((@local, @name)[1])) and not(eo:test-name((@local, @name)[1])) and not(eo:lifted(.)) and not(eo:continued(.))]">
-        <xsl:variable name="name" select="(@local, @name)[1]"/>
-        <xsl:variable name="previous" select="(preceding-sibling::o[(@local, @name)[1] and not(@base = '∅') and not(@pipe) and not(eo:special((@local, @name)[1])) and not(eo:test-name((@local, @name)[1])) and not(eo:lifted(.)) and not(eo:continued(.))])[last()]"/>
-        <xsl:variable name="prev-name" select="($previous/@local, $previous/@name)[1]"/>
-        <xsl:if test="$previous and $name &lt; $prev-name">
-          <defect>
-            <xsl:variable name="line" select="eo:lineno(@line)"/>
-            <xsl:attribute name="line">
-              <xsl:value-of select="$line"/>
+      <xsl:variable name="unsorted" as="element(o)*">
+        <xsl:for-each select="//o[eo:abstract(.) and (@local, @name)[1]]">
+          <xsl:variable name="attrs" select="o[(@local, @name)[1] and not(@base = '∅') and not(@pipe) and not(eo:special((@local, @name)[1])) and not(eo:test-name((@local, @name)[1])) and not(eo:lifted(.)) and not(eo:continued(.))]"/>
+          <xsl:for-each select="$attrs[position() gt 1]">
+            <xsl:variable name="pos" select="position()"/>
+            <xsl:variable name="previous" select="$attrs[$pos]"/>
+            <xsl:sequence select=".[(@local, @name)[1] &lt; ($previous/@local, $previous/@name)[1]]"/>
+          </xsl:for-each>
+        </xsl:for-each>
+      </xsl:variable>
+      <xsl:for-each select="$unsorted/self::o">
+        <defect>
+          <xsl:variable name="line" select="eo:lineno(@line)"/>
+          <xsl:attribute name="line">
+            <xsl:value-of select="$line"/>
+          </xsl:attribute>
+          <xsl:if test="$line = '0'">
+            <xsl:attribute name="context">
+              <xsl:value-of select="eo:defect-context(.)"/>
             </xsl:attribute>
-            <xsl:if test="$line = '0'">
-              <xsl:attribute name="context">
-                <xsl:value-of select="eo:defect-context(.)"/>
-              </xsl:attribute>
-            </xsl:if>
-            <xsl:attribute name="severity">warning</xsl:attribute>
-            <xsl:text>Named attribute </xsl:text>
-            <xsl:value-of select="eo:escape($name)"/>
-            <xsl:text> is out of order inside formation </xsl:text>
-            <xsl:value-of select="eo:escape((../@local, ../@name)[1])"/>
-          </defect>
-        </xsl:if>
+          </xsl:if>
+          <xsl:attribute name="severity">warning</xsl:attribute>
+          <xsl:text>Named attribute </xsl:text>
+          <xsl:value-of select="eo:escape((@local, @name)[1])"/>
+          <xsl:text> is out of order inside formation </xsl:text>
+          <xsl:value-of select="eo:escape((../@local, ../@name)[1])"/>
+        </defect>
       </xsl:for-each>
     </defects>
   </xsl:template>
