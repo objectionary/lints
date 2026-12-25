@@ -6,7 +6,9 @@ sheets:
 defects:
   - severity: warning
     line: 1
+# REUSE-IgnoreStart
 input: |
   +spdx SPDX-FileCopyrightText:
 
   [] > foo
+# REUSE-IgnoreEnd
