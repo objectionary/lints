@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+sheets:
+  - /org/eolang/lints/metas/incorrect-spdx.xsl
+defects: 0
+input: |
+  +spdx SPDX-License-Identifier: Apache-2.0
+
+  [] > foo
