@@ -18,8 +18,11 @@ import org.cactoos.io.InputOf;
 import org.eolang.parser.EoSyntax;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Named;
+import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * Test for {@link Motives}.
@@ -35,17 +38,16 @@ import org.junit.jupiter.api.Timeout;
  *
  * @since 0.0.1
  */
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 final class MotivesTest {
 
-    @Test
-    @Timeout(180L)
-    void motivesDemonstrateWhatTheyClaim() throws IOException {
-        // @checkstyle ConditionalRegexpMultilineCheck (1 line)
-        final List<String> failures = new ArrayList<>();
-        for (final Lint lint : this.lints().values()) {
-            for (final Example example : new Motives(lint.motive())) {
-                this.check(lint, example, failures);
-            }
+    @ParameterizedTest(name = "{index}: {0}")
+    @MethodSource("lints")
+    @Timeout(10L)
+    void motivesDemonstrateWhatTheyClaim(final Lint lint) throws IOException {
+        final List<String> failures = new ArrayList<>(2);
+        for (final Example example : new Motives(lint.motive())) {
+            this.check(lint, example, failures);
         }
         MatcherAssert.assertThat(
             String.format(
@@ -57,7 +59,7 @@ final class MotivesTest {
         );
     }
 
-    private Map<String, Lint> lints() {
+    private List<Named<Lint>> lints() {
         final Map<String, Lint> map = new HashMap<>();
         for (final Lint lint : new MonoLints()) {
             map.put(lint.name(), lint);
@@ -69,7 +71,9 @@ final class MotivesTest {
             "mystery-object",
             new LtMystery(Map.of("number", "number.eo", "bytes", "bytes.eo"))
         );
-        return map;
+        return map.values().stream()
+            .map(lint -> Named.of(lint.name(), lint))
+            .collect(Collectors.toList());
     }
 
     private void check(final Lint lint, final Example example, final List<String> failures) {
