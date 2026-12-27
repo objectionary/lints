@@ -28,6 +28,7 @@ jobs:
           key: ubuntu-jdk-21-maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: ubuntu-jdk-21-maven-
       - run: mvn clean install "-Ppit"
+        timeout-minutes: 75
   report:
     permissions:
       issues: write
