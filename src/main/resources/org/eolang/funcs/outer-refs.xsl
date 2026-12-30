@@ -13,17 +13,18 @@
     <xsl:value-of select="replace($base, '^ξ(\.ρ)+\.', '')"/>
   </xsl:function>
   <!--
-  The number of "ρ" hops in a "ξ.ρ."-based reference. A reference with
+  The number of "ρ" hops in a "ξ.ρ"-based reference, with or without a
+  trailing attribute name. A reference with
   fewer hops than the formations between it and the checked formation
   points at one of those inner formations, so it never leaves the checked one.
   -->
   <xsl:function name="eo:hops" as="xs:integer">
     <xsl:param name="base" as="xs:string"/>
-    <xsl:sequence select="count(tokenize(replace($base, '^(ξ(\.ρ)+)\..*$', '$1'), '\.')) - 1"/>
+    <xsl:sequence select="count(tokenize(replace($base, '^(ξ(\.ρ)+)(\..*)?$', '$1'), '\.')) - 1"/>
   </xsl:function>
   <!--
   The objects a formation reads from the scope that encloses it: every
-  "ξ.ρ."-based reference in its body that neither its own voids nor its own
+  "ξ.ρ"-based reference in its body that neither its own voids nor its own
   bound attributes cover. When this is empty, the formation stands on its
   own and makes sense without a name and without an enclosing scope. Both
   "anonymous-formation" and "redundant-attachment" judge a formation by
@@ -45,9 +46,11 @@
     Only a reference whose hops end right at the formation can be covered by
     its attributes. One with more hops goes past the formation, so it reads
     the enclosing scope even when the formation has an attribute of the same
-    name, such as "^.x" written right in the body of "[acc x]".
+    name, such as "^.x" written right in the body of "[acc x]". A chain
+    containing only hops reads the enclosing scope only if it goes past
+    the formation itself.
     -->
-    <xsl:for-each select="$formation//o[starts-with(@base, 'ξ.ρ.')]">
+    <xsl:for-each select="$formation//o[@base = 'ξ.ρ' or starts-with(@base, 'ξ.ρ.')]">
       <!--
       The formations between the reference and the checked one are the
       ancestors of the reference that are not ancestors of the checked
@@ -58,7 +61,7 @@
       <xsl:variable name="inner" select="count(ancestor::o[not(@base)]) - count($formation/ancestor::o[not(@base)]) - 1"/>
       <xsl:variable name="hops" select="eo:hops(@base)"/>
       <xsl:variable name="name" select="eo:base-to-name(@base)"/>
-      <xsl:if test="$hops gt $inner or ($hops eq $inner and not(some $prefix in $allowed satisfies starts-with($name, $prefix)) and not($formation/o[@name = $name]))">
+      <xsl:if test="$hops gt $inner or ($hops eq $inner and not(matches(@base, '^ξ(\.ρ)+$')) and not(some $prefix in $allowed satisfies starts-with($name, $prefix)) and not($formation/o[@name = $name]))">
         <xsl:sequence select="."/>
       </xsl:if>
     </xsl:for-each>
