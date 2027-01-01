@@ -21,6 +21,6 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
-      - uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
+      - uses: crate-ci/typos@83ad6785b516791a8063232fa0d4d45a9a58dabb # v1.54.0
         with:
           config: ./.github/typos.toml
